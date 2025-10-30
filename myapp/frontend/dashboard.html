@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard | JWT Auth</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Welcome, <span id="username"></span> 👋</h2>
+    <div id="dashboardData"></div>
+    <button id="logoutBtn">Logout</button>
+  </div>
+
+  <script>
+    const username = localStorage.getItem("username");
+    const token = localStorage.getItem("access");
+    document.getElementById("username").innerText = username || "User";
+
+    // Fetch protected data
+    async function loadDashboard() {
+      const res = await fetch("http://127.0.0.1:8000/dashboard/", {
+        headers: { "Authorization": `Bearer ${token}` }
+      });
+
+      if (res.status === 401) {
+        alert("Session expired. Please login again.");
+        window.location.href = "index.html";
+        return;
+      }
+
+      const data = await res.json();
+      document.getElementById("dashboardData").innerText = JSON.stringify(data, null, 2);
+    }
+
+    loadDashboard();
+
+    // Logout
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.clear();
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>
